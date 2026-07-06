@@ -43,6 +43,7 @@ const APP_DATA = {
 // Application state
 let currentTipIndex = 0;
 let breachCheckTimeout = null;
+let rateLimitRetryTimeout = null;
 let apiRateLimit = {
   calls: 0,
   resetTime: Date.now() + 60000 // Reset every minute
@@ -324,10 +325,30 @@ function scheduleBreachCheck(password) {
   if (breachCheckTimeout) {
     clearTimeout(breachCheckTimeout);
   }
+  if (rateLimitRetryTimeout) {
+    clearTimeout(rateLimitRetryTimeout);
+    rateLimitRetryTimeout = null;
+  }
+
+  // Nothing meaningful to check for an empty password — reset to the
+  // initial state instead of queuing a pointless network request that
+  // would otherwise burn one of the rate-limited API calls.
+  if (!password) {
+    showBreachStatus('checking', '🔍', 'Enter a password to check for breaches');
+    return;
+  }
 
   // Rate limiting check
   if (!canMakeApiCall()) {
-    showBreachStatus('error', '⚠️', 'Rate limit exceeded. Please wait before checking again.');
+    const secondsLeft = Math.max(1, Math.ceil((apiRateLimit.resetTime - Date.now()) / 1000));
+    showBreachStatus('error', '⚠️', `Rate limit exceeded. Retrying automatically in ${secondsLeft}s...`);
+
+    // Don't just drop this check — retry once the window resets, so the
+    // password the user actually landed on still gets checked instead of
+    // silently never being checked at all.
+    rateLimitRetryTimeout = setTimeout(() => {
+      scheduleBreachCheck(password);
+    }, (secondsLeft * 1000) + 250);
     return;
   }
 
@@ -411,7 +432,7 @@ function canMakeApiCall() {
     apiRateLimit.resetTime = now + 60000;
   }
   
-  return apiRateLimit.calls < 5;
+  return apiRateLimit.calls < 10;
 }
 
 function recordApiCall() {
@@ -629,6 +650,9 @@ window.addEventListener('beforeunload', () => {
   // Clear any timeouts
   if (breachCheckTimeout) {
     clearTimeout(breachCheckTimeout);
+  }
+  if (rateLimitRetryTimeout) {
+    clearTimeout(rateLimitRetryTimeout);
   }
 });
 
