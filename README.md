@@ -45,11 +45,9 @@ Your password **never leaves your browser** except as a truncated, irreversible 
 
 ## Screenshots
 
-> Add screenshots to the `screenshots/` folder — see [screenshots/README.md](screenshots/README.md) for guidance — then swap these placeholders for real `![alt](screenshots/your-file.png)` images.
-
 | Strength Analysis | Breach Check |
 |---|---|
-| *(screenshot placeholder)* | *(screenshot placeholder)* |
+| ![Strength analysis](screenshots/strength-analysis.png) | ![Breach check](screenshots/breach-check.png) |
 
 ## How It Works
 

@@ -1,21 +1,17 @@
 # Screenshots
 
-Add screenshots here and reference them in the main [README.md](../README.md), e.g.:
+- `strength-analysis.png` — a strong, hidden password scoring "Excellent" with all 7 validation rules passed ✅
+- `breach-check.png` — a weak, breached password (repeated digits) showing the breach check correctly flagging it as found in known leaks ✅
 
-```
-screenshots/
-├── strength-analysis.png   # Password typed in, strength meter + rules + entropy visible
-└── breach-check.png        # Breach check result showing a safe or found status
-```
+Both are already referenced in the main [README.md](../README.md).
 
-Recommended way to capture these:
-1. Run the app locally (`python3 -m http.server 8000`).
-2. Type a sample password (never a real one you use) so the strength meter, validation rules, and entropy are all populated.
-3. Use your browser's screenshot tool, or a full-page capture extension, at a standard width (e.g. 1440px) for consistency.
-4. Save as PNG into this folder, then reference from `README.md`:
+To add more screenshots later (e.g. the entropy explainer modal, the hashing demo output, or a light-mode comparison):
+1. Run the app locally (`python3 -m http.server 8000` from the repo root).
+2. Use your browser's screenshot tool, or a full-page capture extension, at a standard width (e.g. 1440px) for consistency.
+3. Save as PNG into this folder, then reference from `README.md`:
 
 ```markdown
-![Strength analysis](screenshots/strength-analysis.png)
+![Alt text](screenshots/your-file.png)
 ```
 
-Consider also capturing one in light mode and one in dark mode, since the theme toggle is a feature worth showing off.
+As always: never screenshot a password you actually use — throwaway example passwords only.
