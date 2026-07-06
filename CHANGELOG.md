@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
+## [1.1.0] — 2026-07-06
+
+### Fixed
+- `scheduleBreachCheck()` showed "Rate limit exceeded" and then silently dropped the check forever, even after the rate-limit window reset — nothing would re-trigger it unless the user typed something new. Now auto-retries once the window resets, so the password the user actually landed on still gets checked.
+- Rate limit message now shows how many seconds remain instead of a vague "please wait."
+- Raised the rate limit ceiling from 5 to 10 calls/minute — 5 was too easy to hit during normal use of a tool whose whole purpose is trying out multiple candidate passwords.
+- `scheduleBreachCheck()` had no guard for an empty password: clearing the input still queued a real network request (hashing `""` and checking it against HaveIBeenPwned), silently burning a rate-limited call slot for a meaningless check. Now resets to the initial "Enter a password to check for breaches" state instead.
+
 ## [1.0.0] — 2026-07-05
 
 ### Added
