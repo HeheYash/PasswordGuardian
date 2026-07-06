@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Guardian - Secure Password Strength Checker</title>
+    <meta name="description" content="Privacy-first password strength checker with real-time validation and breach detection">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.pwnedpasswords.com; img-src 'self' data:;">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-title">
+                        <div class="shield-icon">🛡️</div>
+                        <div>
+                            <h1>Password Guardian</h1>
+                            <p class="subtitle">Privacy-first password strength analysis</p>
+                        </div>
+                    </div>
+                    <button id="theme-toggle" class="theme-toggle btn btn--outline" aria-label="Toggle theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Privacy Banner -->
+        <div class="privacy-banner">
+            <div class="container">
+                <div class="privacy-content">
+                    <span class="privacy-icon">🔒</span>
+                    <p>This tool is privacy-first. Your passwords are never stored or transmitted.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="content-grid">
+                    <!-- Password Input Section -->
+                    <section class="password-section card">
+                        <div class="card__body">
+                            <div class="form-group">
+                                <label for="password-input" class="form-label">Enter Password to Analyze</label>
+                                <div class="password-input-container">
+                                    <input 
+                                        type="password" 
+                                        id="password-input" 
+                                        class="form-control password-input" 
+                                        placeholder="Enter your password..."
+                                        maxlength="256"
+                                        autocomplete="off"
+                                        spellcheck="false"
+                                        aria-describedby="password-help"
+                                    >
+                                    <button type="button" class="password-toggle" id="password-toggle" aria-label="Toggle password visibility">
+                                        <span class="toggle-icon">👁️</span>
+                                    </button>
+                                </div>
+                                <p id="password-help" class="help-text">Your password is analyzed locally and never sent to our servers</p>
+                            </div>
+
+                            <!-- Strength Meter -->
+                            <div class="strength-meter">
+                                <div class="strength-header">
+                                    <span class="strength-label">Password Strength:</span>
+                                    <span id="strength-text" class="strength-text">Enter a password</span>
+                                </div>
+                                <div class="strength-bar-container">
+                                    <div id="strength-bar" class="strength-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <div class="strength-description">
+                                    <span id="strength-description">Start typing to see strength analysis</span>
+                                </div>
+                            </div>
+
+                            <!-- Entropy Display -->
+                            <div class="entropy-display">
+                                <span class="entropy-label">Entropy:</span>
+                                <span id="entropy-value" class="entropy-value">0 bits</span>
+                                <button type="button" class="info-button" id="entropy-info" aria-label="Entropy information">ℹ️</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Validation Rules -->
+                    <section class="validation-section card">
+                        <div class="card__body">
+                            <h3>Password Requirements</h3>
+                            <div class="validation-rules" id="validation-rules">
+                                <!-- Rules will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Breach Check -->
+                    <section class="breach-section card">
+                        <div class="card__body">
+                            <h3>Data Breach Check</h3>
+                            <div class="breach-status" id="breach-status">
+                                <div class="breach-checking">
+                                    <span class="breach-icon">🔍</span>
+                                    <span>Enter a password to check for breaches</span>
+                                </div>
+                            </div>
+                            <p class="breach-explanation">
+                                We use k-anonymity to check your password against known breaches without exposing it.
+                                Only a partial hash is sent to HaveIBeenPwned.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- Security Tips -->
+                    <section class="tips-section card">
+                        <div class="card__body">
+                            <h3>Security Tips</h3>
+                            <div class="security-tip" id="security-tip">
+                                <div class="tip-icon">💡</div>
+                                <p id="tip-text">Start typing to receive personalized security tips</p>
+                            </div>
+                            <button type="button" class="btn btn--secondary btn--sm" id="next-tip">Next Tip</button>
+                        </div>
+                    </section>
+
+                    <!-- Hashing Demo -->
+                    <section class="demo-section card">
+                        <div class="card__body">
+                            <h3>Password Hashing Demo</h3>
+                            <p class="demo-description">
+                                See how your password would be securely hashed (educational purposes only)
+                            </p>
+                            <button type="button" class="btn btn--outline" id="demo-hash" disabled>
+                                Generate Hash Demo
+                            </button>
+                            <div class="hash-output" id="hash-output" style="display: none;">
+                                <div class="hash-label">Simulated Argon2id Hash:</div>
+                                <div class="hash-value" id="hash-value"></div>
+                                <div class="hash-warning">⚠️ This is a simulation for educational purposes</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-links">
+                        <a href="https://owasp.org/www-project-top-ten/" target="_blank">OWASP Security Guidelines</a>
+                        <a href="https://haveibeenpwned.com/" target="_blank">HaveIBeenPwned</a>
+                        <a href="https://www.nist.gov/itl/applied-cybersecurity/tig/back-basics-authentication" target="_blank">NIST Password Guidelines</a>
+                    </div>
+                    <p class="footer-disclaimer">
+                        Password Guardian is a client-side tool. No passwords are stored, logged, or transmitted to our servers.
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Modals -->
+        <div class="modal hidden" id="entropy-modal">
+            <div class="modal-backdrop" id="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Password Entropy Explained</h3>
+                    <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        <strong>Entropy</strong> measures the randomness and unpredictability of your password.
+                        It's calculated using the formula: log₂(character_set_size^password_length)
+                    </p>
+                    <ul>
+                        <li><strong>40+ bits:</strong> Adequate for most purposes</li>
+                        <li><strong>50+ bits:</strong> Strong protection</li>
+                        <li><strong>60+ bits:</strong> Excellent security</li>
+                        <li><strong>70+ bits:</strong> Military-grade protection</li>
+                    </ul>
+                    <p>
+                        Higher entropy means it would take attackers exponentially longer to crack your password.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
